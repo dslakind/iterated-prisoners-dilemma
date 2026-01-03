@@ -1,0 +1,148 @@
+"""
+IPD System Architecture Diagram (ASCII)
+
+┌────────────────────────────────────────────────────────────────────────┐
+│                            main.py                                     │
+│                      (IPDSimulation Controller)                        │
+│                                                                        │
+│  ┌──────────────────────────────────────────────────────────────┐    │
+│  │  CLI Interface (argparse)                                     │    │
+│  │  - Tournament mode                                            │    │
+│  │  - Evolution mode                                             │    │
+│  │  - Configuration options (generations, population, noise)     │    │
+│  │  - Logging modes (verbose, quiet)                            │    │
+│  └──────────────────────────────────────────────────────────────┘    │
+│                                                                        │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────────┐   │
+│  │ Visualization│  │   Logging    │  │      CSV Export          │   │
+│  │ (Matplotlib) │  │ (utils)      │  │      (utils)             │   │
+│  └──────────────┘  └──────────────┘  └──────────────────────────┘   │
+└────────────────────────────────────────────────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                          engine.py                                     │
+│                    (Game Logic & Evolution)                            │
+│                                                                        │
+│  ┌──────────────────────────────────────────────────────────────┐    │
+│  │                    PayoffMatrix                               │    │
+│  │  R=3 (C,C)  S=0 (C,D)  T=5 (D,C)  P=1 (D,D)                 │    │
+│  │  Validates: 2R > T + S                                       │    │
+│  └──────────────────────────────────────────────────────────────┘    │
+│                                                                        │
+│  ┌──────────────────────────────────────────────────────────────┐    │
+│  │                        Game                                   │    │
+│  │  - Manages single match between two strategies              │    │
+│  │  - Tracks history (my_history, opponent_history)            │    │
+│  │  - Calculates payoffs per round                             │    │
+│  │  - Logs round-by-round moves                                │    │
+│  └──────────────────────────────────────────────────────────────┘    │
+│                                                                        │
+│  ┌──────────────────────────────────────────────────────────────┐    │
+│  │                     Tournament                                │    │
+│  │  - Round-robin competition                                   │    │
+│  │  - Each strategy plays all others                           │    │
+│  │  - Aggregates scores and statistics                         │    │
+│  └──────────────────────────────────────────────────────────────┘    │
+│                                                                        │
+│  ┌──────────────────────────────────────────────────────────────┐    │
+│  │                  EvolutionEngine                             │    │
+│  │  - Runs tournaments each generation                          │    │
+│  │  - Culls bottom 10% performers                              │    │
+│  │  - Reproduces top 10% performers                            │    │
+│  │  - Applies 1% mutation rate                                 │    │
+│  │  - Tracks population dynamics                               │    │
+│  └──────────────────────────────────────────────────────────────┘    │
+└────────────────────────────────────────────────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                        strategies.py                                   │
+│                    (Strategy Pattern - ABC)                            │
+│                                                                        │
+│  ┌──────────────────────────────────────────────────────────────┐    │
+│  │            Strategy (Abstract Base Class)                     │    │
+│  │  - get_move(my_history, opponent_history) → Move            │    │
+│  │  - reset() for stateful strategies                          │    │
+│  └──────────────────────────────────────────────────────────────┘    │
+│                               │                                        │
+│              ┌───────────────┴────────────────────┐                   │
+│              ▼                                     ▼                   │
+│  ┌─────────────────────┐              ┌─────────────────────┐        │
+│  │  TitForTat          │              │  AlwaysDefect       │        │
+│  │  AlwaysCooperate    │              │  GrimTrigger        │        │
+│  │  TitForTwoTats      │              │  Joss               │        │
+│  │  GenerousTitForTat  │              │  GoByMajority       │        │
+│  └─────────────────────┘              └─────────────────────┘        │
+│         (8 Concrete Strategy Implementations)                         │
+└────────────────────────────────────────────────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                       decorators.py                                    │
+│                   (Decorator Pattern - Noise)                          │
+│                                                                        │
+│  ┌──────────────────────────────────────────────────────────────┐    │
+│  │                   NoisyStrategy                               │    │
+│  │  - Wraps any Strategy instance                               │    │
+│  │  - Adds probabilistic move flipping                          │    │
+│  │  - Uses random.random() < noise_level                        │    │
+│  │  - Flips: COOPERATE ↔ DEFECT                                │    │
+│  └──────────────────────────────────────────────────────────────┘    │
+└────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────┐
+│                     Data Flow & Outputs                                │
+│                                                                        │
+│  INPUT: CLI Arguments                                                  │
+│    ↓                                                                   │
+│  PROCESS: Tournament/Evolution                                         │
+│    ↓                                                                   │
+│  OUTPUTS:                                                              │
+│    • logs/log.txt - Round-by-round verification logs                  │
+│    • results.csv - Generation-level evolution data                    │
+│    • tournament_results.csv - Tournament rankings                     │
+│    • final_population.csv - Final strategy distribution               │
+│    • evolution_plot.png - Population dynamics visualization           │
+│    • final_distribution.png - Pie chart of final state               │
+└────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────┐
+│                      Testing Layer                                     │
+│                    tests/test_logic.py                                 │
+│                                                                        │
+│  ✓ TestPayoffMatrix (5 tests)                                         │
+│  ✓ TestStrategyLogic (9 tests)                                        │
+│  ✓ TestNoisyStrategy (4 tests)                                        │
+│  ✓ TestGame (4 tests)                                                 │
+│  ✓ TestTournament (2 tests)                                           │
+│  ✓ TestEvolution (3 tests)                                            │
+│  ✓ TestStrategyReset (1 test)                                         │
+│                                                                        │
+│  Total: 28 tests - ALL PASSING ✅                                     │
+└────────────────────────────────────────────────────────────────────────┘
+
+DESIGN PATTERNS APPLIED:
+
+1. STRATEGY PATTERN
+   └─ Strategy ABC with polymorphic get_move()
+   └─ 8 concrete implementations
+   └─ Allows runtime strategy selection
+
+2. DECORATOR PATTERN  
+   └─ NoisyStrategy wraps any Strategy
+   └─ Adds behavior without modifying base class
+   └─ Transparent to client code
+
+3. CONTROLLER PATTERN
+   └─ IPDSimulation orchestrates execution
+   └─ Separates concerns (UI, logic, data)
+   └─ Manages dependencies between components
+
+KEY PRINCIPLES:
+
+✓ Single Responsibility - Each class has one clear purpose
+✓ Open/Closed - Strategies extensible without modification
+✓ Liskov Substitution - All strategies interchangeable
+✓ Interface Segregation - Minimal required interface
+✓ Dependency Inversion - Depends on abstractions (Strategy ABC)
