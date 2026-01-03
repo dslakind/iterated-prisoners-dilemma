@@ -283,3 +283,14 @@ This is a **complete, professional-grade implementation** of the Iterated Prison
 - ✅ Full CLI and visualization support
 
 **Status**: Production-ready for research, education, or extension.
+
+---
+
+## 📚 Citations & Credits
+
+- Axelrod, R. (1984). *The Evolution of Cooperation* — IPD tournament framing and TitForTat baseline.
+- Rapoport, A. (1967). *Prisoner's Dilemma: A Study in Conflict and Cooperation* — foundational behaviors and payoff framing.
+- Maynard Smith, J. (1982). *Evolution and the Theory of Games* — evolutionary stability context that informs culling/reproduction logic.
+- Veritasium (Derek Muller). "This game theory problem will change the way you see the world" — accessible overview of IPD dynamics and cooperation/defection intuition. https://youtu.be/mScpHTIi-kM?si=Ek70h1_I-09no6PW
+- Project design, implementation, experimentation, and original documentation by dslakind (repository owner).
+- Documentation updates and verification assistance by GitHub Copilot (GPT-5.1-Codex-Max).
