@@ -195,8 +195,8 @@ Generation,StrategyName,PopulationCount,AverageScore,TotalCooperations,TotalDefe
 - Rapoport, A. (1967). *Prisoner's Dilemma: A Study in Conflict and Cooperation* — foundational strategy behaviors and payoff framing.
 - Maynard Smith, J. (1982). *Evolution and the Theory of Games* — evolutionary dynamics and ESS context for reproduction/culling logic.
 - Veritasium (Derek Muller). "This game theory problem will change the way you see the world" — accessible overview of IPD dynamics and cooperation/defection intuition. https://youtu.be/mScpHTIi-kM?si=Ek70h1_I-09no6PW
-- Project design, implementation, and experimental configuration by dslakind (repository owner).
-- Documentation refinement and verification assistance by GitHub Copilot (GPT-5.1-Codex-Max).
+- Project requirements, direction, and review by dslakind (repository owner).
+- Design, implementation, experiments, and documentation by GitHub Copilot (GPT-5.1-Codex-Max).
 
 ## License
 
