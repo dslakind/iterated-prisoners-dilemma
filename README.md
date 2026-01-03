@@ -1,6 +1,6 @@
 # Iterated Prisoner's Dilemma Simulation (2026)
 
-A comprehensive, professional-grade Python 3 application for simulating the Iterated Prisoner's Dilemma (IPD) with evolutionary dynamics, historical strategies, and rigorous verification.
+A Python 3 application for simulating the Iterated Prisoner's Dilemma (IPD) with evolutionary dynamics, historical strategies, and rigorous verification.
 
 ## Features
 
